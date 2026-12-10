@@ -6,7 +6,7 @@
   <supportedVersions>
     <li>1.7</li>
   </supportedVersions>
-  <modVersion IgnoreIfNoMatchingField="True">1.2.5</modVersion>
+  <modVersion IgnoreIfNoMatchingField="True">1.2.6</modVersion>
   <description>
     Shows mod-grouped world pawns and Fixed Pawn Generate pawn definitions together on one developer-toolbar page.
 

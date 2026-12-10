@@ -338,6 +338,12 @@ internal static class SpawnWorldPawnModGrouping
             this.title = title;
         }
 
+        // DoWindowContents owns all drawing for this window. The abstract
+        // lister hook is still required by Dialog_DebugOptionLister's contract.
+        protected override void DoListingItems(Rect inRect, float columnWidth)
+        {
+        }
+
         /// <summary>
         /// Use one vertical column with an explicitly sized scroll view.
         /// The vanilla lister distributes rows across columns and can clip the
