@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ModMetaData>
+  <name>Fixed Pawn Generate - Developer Tools Patch</name>
+  <author>Lilly</author>
+  <packageId>Lilly.FixedPawnGenerateDeveloperToolsPatch</packageId>
+  <supportedVersions>
+    <li>1.7</li>
+  </supportedVersions>
+  <modVersion IgnoreIfNoMatchingField="True">1.1.0</modVersion>
+  <description>
+    Reworks the vanilla "Spawn world pawn" debug action into mod-grouped selection menus and adds a dedicated icon button to the vanilla developer toolbar.
+
+    기본 "Spawn world pawn" 디버그 메뉴를 모드별 선택창으로 구성하고, 개발자 도구 상단 도구 모음에 바로 실행할 수 있는 아이콘 버튼을 추가합니다.
+  </description>
+  <modDependencies>
+    <li>
+      <packageId>brrainz.harmony</packageId>
+      <displayName>Harmony</displayName>
+      <steamWorkshopUrl>steam://url/CommunityFilePage/2009463077</steamWorkshopUrl>
+      <downloadUrl>https://github.com/pardeike/HarmonyRimWorld/releases/latest</downloadUrl>
+    </li>
+    <li>
+      <packageId>LotusLand.FixedPawnGenerate</packageId>
+      <displayName>Fixed Pawn Generate</displayName>
+      <downloadUrl>https://github.com/olkip9-XL/Rimworld_FixedPawnGenerate</downloadUrl>
+    </li>
+  </modDependencies>
+  <loadAfter>
+    <li>brrainz.harmony</li>
+    <li>LotusLand.FixedPawnGenerate</li>
+    <li>Lilly.DeveloperToolsPosition</li>
+  </loadAfter>
+</ModMetaData>
