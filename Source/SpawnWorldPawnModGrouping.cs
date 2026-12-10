@@ -338,40 +338,145 @@ internal static class SpawnWorldPawnModGrouping
             this.title = title;
         }
 
-        protected override void DoListingItems(Rect inRect, float columnWidth)
+        /// <summary>
+        /// Use one vertical column with an explicitly sized scroll view.
+        /// The vanilla lister distributes rows across columns and can clip the
+        /// last entries when the combined list becomes long.
+        /// </summary>
+        public override void DoWindowContents(Rect inRect)
         {
-            DebugLabel(title, columnWidth);
+            GUI.SetNextControlName("DebugFilter");
+            if (Event.current.type == EventType.keyDown &&
+                (KeyBindingDefOf.Dev_ToggleDebugSettingsMenu.KeyDownEvent ||
+                 KeyBindingDefOf.Dev_ToggleDebugActionsMenu.KeyDownEvent))
+            {
+                return;
+            }
+
+            filter = DevGUI.TextField(new Rect(0f, 0f, 200f, 30f), filter);
+
+            Rect outRect = new(inRect);
+            outRect.yMin += 35f;
+
+            float contentWidth = Mathf.Max(1f, outRect.width - 16f);
+            List<SpawnPawnMenuEntry> visibleEntries = GetVisibleEntries();
+            float contentHeight = CalculateContentHeight(visibleEntries, contentWidth);
+
+            Rect viewRect = new(
+                0f,
+                0f,
+                contentWidth,
+                Mathf.Max(outRect.height, contentHeight + 8f));
+
+            DevGUI.BeginScrollView(outRect, ref scrollPosition, viewRect, true);
+            try
+            {
+                float curY = 0f;
+
+                Text.Font = GameFont.Small;
+                Text.WordWrap = true;
+                float titleHeight = Text.CalcHeight(title, contentWidth);
+                DevGUI.Label(new Rect(0f, curY, contentWidth, titleHeight), title);
+                curY += titleHeight + verticalSpacing;
+
+                foreach (SpawnPawnMenuEntry entry in visibleEntries)
+                {
+                    switch (entry.Kind)
+                    {
+                        case EntryKind.Header:
+                        {
+                            Text.Font = GameFont.Small;
+                            Text.WordWrap = true;
+                            GUI.color = new Color(0.55f, 0.85f, 1f);
+
+                            float height = Text.CalcHeight(entry.Label, contentWidth);
+                            DevGUI.Label(new Rect(0f, curY, contentWidth, height), entry.Label);
+                            curY += height + verticalSpacing;
+
+                            GUI.color = Color.white;
+                            break;
+                        }
+
+                        case EntryKind.Information:
+                        {
+                            Text.Font = GameFont.Small;
+                            Text.WordWrap = true;
+                            GUI.color = Color.gray;
+
+                            float height = Text.CalcHeight(entry.Label, contentWidth);
+                            DevGUI.Label(new Rect(0f, curY, contentWidth, height), entry.Label);
+                            curY += height + verticalSpacing;
+
+                            GUI.color = Color.white;
+                            break;
+                        }
+
+                        case EntryKind.Action:
+                        case EntryKind.Tool:
+                        {
+                            Text.Font = GameFont.Tiny;
+                            bool oldWordWrap = Text.WordWrap;
+                            Text.WordWrap = false;
+
+                            Rect buttonRect = new(0f, curY, contentWidth, 22f);
+                            bool clicked = DevGUI.ButtonText(
+                                buttonRect,
+                                "  " + entry.Label,
+                                TextAnchor.MiddleLeft);
+
+                            Text.WordWrap = oldWordWrap;
+                            curY += 22f + verticalSpacing;
+
+                            if (clicked)
+                            {
+                                Close(true);
+
+                                if (entry.Kind == EntryKind.Action)
+                                {
+                                    entry.Method?.Invoke();
+                                }
+                                else
+                                {
+                                    DebugTools.curTool = new DebugTool(entry.Label, entry.Method!, null);
+                                }
+
+                                return;
+                            }
+
+                            break;
+                        }
+                    }
+                }
+            }
+            finally
+            {
+                GUI.color = Color.white;
+                DevGUI.EndScrollView();
+            }
+        }
+
+        private List<SpawnPawnMenuEntry> GetVisibleEntries()
+        {
+            List<SpawnPawnMenuEntry> result = new();
 
             for (int i = 0; i < entries.Count; i++)
             {
                 SpawnPawnMenuEntry entry = entries[i];
 
-                switch (entry.Kind)
+                if (entry.Kind == EntryKind.Header)
                 {
-                    case EntryKind.Header:
-                        if (HasVisibleChild(i) || FilterAllows(entry.Label))
-                        {
-                            GUI.color = new Color(0.55f, 0.85f, 1f);
-                            DebugLabel($"# {entry.Label}", columnWidth);
-                            GUI.color = Color.white;
-                        }
-                        break;
-
-                    case EntryKind.Information:
-                        GUI.color = Color.gray;
-                        DebugLabel(entry.Label, columnWidth);
-                        GUI.color = Color.white;
-                        break;
-
-                    case EntryKind.Action:
-                        DebugAction(entry.Label, columnWidth, entry.Method!, false);
-                        break;
-
-                    case EntryKind.Tool:
-                        DebugToolMap(entry.Label, columnWidth, entry.Method!, false);
-                        break;
+                    if (HasVisibleChild(i) || FilterAllows(entry.Label))
+                    {
+                        result.Add(entry);
+                    }
+                }
+                else if (FilterAllows(entry.Label))
+                {
+                    result.Add(entry);
                 }
             }
+
+            return result;
         }
 
         private bool HasVisibleChild(int headerIndex)
@@ -384,13 +489,46 @@ internal static class SpawnWorldPawnModGrouping
                     break;
                 }
 
-                if ((entry.Kind is EntryKind.Action or EntryKind.Tool) && FilterAllows(entry.Label))
+                if ((entry.Kind is EntryKind.Action or EntryKind.Tool) &&
+                    FilterAllows(entry.Label))
                 {
                     return true;
                 }
             }
 
             return false;
+        }
+
+        private float CalculateContentHeight(
+            List<SpawnPawnMenuEntry> visibleEntries,
+            float contentWidth)
+        {
+            float height = 0f;
+
+            Text.Font = GameFont.Small;
+            Text.WordWrap = true;
+            float titleHeight = Text.CalcHeight(title, contentWidth);
+            height += titleHeight + verticalSpacing;
+
+            foreach (SpawnPawnMenuEntry entry in visibleEntries)
+            {
+                switch (entry.Kind)
+                {
+                    case EntryKind.Header:
+                    case EntryKind.Information:
+                        Text.Font = GameFont.Small;
+                        Text.WordWrap = true;
+                        height += Text.CalcHeight(entry.Label, contentWidth) + verticalSpacing;
+                        break;
+
+                    case EntryKind.Action:
+                    case EntryKind.Tool:
+                        height += 22f + verticalSpacing;
+                        break;
+                }
+            }
+
+            return height;
         }
     }
 }

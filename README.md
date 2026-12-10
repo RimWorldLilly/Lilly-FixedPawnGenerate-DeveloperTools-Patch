@@ -6,7 +6,7 @@ RimWorld 1.7용 호환 패치 모드입니다.
 
 1. 바닐라 개발자 메뉴의 Spawn world pawn...은 월드 폰을 모드별로 묶은 한 페이지 목록으로 표시합니다.
 2. 바닐라 개발자 도구 상단 아이콘을 누르면 월드 폰과 Fixed Pawn Generate 고정 폰이 한 페이지에 함께 표시됩니다.
-3. 목록에는 클릭할 수 없는 모드 제목 행과 그 아래 폰 항목이 표시됩니다. 별도의 월드 폰/고정 폰 선택 화면이나 모드만 고르는 중간 화면은 없습니다.
+3. 목록에는 클릭할 수 없는 모드 제목 행과 그 아래 폰 항목이 한 열로 표시됩니다. 별도의 월드 폰/고정 폰 선택 화면이나 모드만 고르는 중간 화면은 없습니다. 목록이 화면 높이를 넘으면 세로 스크롤바로 마지막 항목까지 접근할 수 있습니다.
 4. 월드 폰 항목을 선택하면 기존 바닐라 흐름대로 PawnKindDef를 선택한 뒤 지도에 배치합니다.
 5. 고정 폰 항목은 Fixed Pawn Generate가 이미 로드한 DefDatabase<FixedPawnDef>.AllDefs에서 가져옵니다. XML을 다시 읽지 않으며 Abstract=true 상속 템플릿은 목록에 나오지 않습니다.
 6. 고정 폰은 원본 FixedPawnUtility.GenerateFixedPawnWithDef 및 GenPlace.TryPlaceThing 호출로 생성합니다.

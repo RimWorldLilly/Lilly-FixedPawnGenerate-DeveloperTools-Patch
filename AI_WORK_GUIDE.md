@@ -22,8 +22,9 @@
 
 - 개발자 도구 아이콘은 SpawnWorldPawnModGrouping.Open()을 호출한다.
 - 단일 Dialog_SpawnPawnMenu에 월드 폰 모드 그룹과 고정 폰 모드 그룹을 모두 추가한다.
-- 모드 제목은 DebugLabel로 출력하므로 클릭할 수 없는 구분 제목이다.
-- 제목 바로 아래에 해당 그룹의 폰 항목을 나열한다.
+- 모드 제목은 클릭할 수 없는 구분 제목으로 표시하고 제목 바로 아래에 폰 항목을 나열한다.
+- 통합 목록은 커스텀 DoWindowContents에서 한 열 세로 레이아웃과 명시적 스크롤 영역을 사용한다. 바닐라 Dialog_OptionLister의 자동 열 분할/높이 계산에 의존하지 않는다.
+- 검색 필터로 표시되는 항목을 계산한 다음 각 행의 실제 높이로 viewRect 높이를 산출해 마지막 항목이 잘리지 않도록 한다.
 - 월드 폰 행을 선택하면 기존 바닐라 PawnKindDef 선택/배치 흐름을 이어간다.
 - 고정 폰 행을 선택하면 원본 FixedPawnUtility.GenerateFixedPawnWithDef 및 GenPlace.TryPlaceThing을 호출한다.
 - 바닐라 Spawn world pawn 메뉴는 월드 폰 그룹만 같은 형식의 한 페이지 목록으로 표시한다.
