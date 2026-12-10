@@ -19,7 +19,7 @@
 | `Source/DeveloperToolbarSpawnWorldPawnButton.cs` | 바닐라 개발자 도구 상단 아이콘 행에 버튼 추가 |
 | `Source/Lilly.FixedPawnGenerateDeveloperToolsPatch.csproj` | net10.0 및 RimWorld/Harmony 참조 |
 | `Build.bat` | 모드 루트 상대경로 기반 Release 빌드 |
-| `About/About.xml` | 메타데이터, 의존성 및 loadAfter |
+| `About/About.xml` | 메타데이터와 필수 의존성 |
 | `1.7/Textures/UI/Buttons/SpawnWorldPawn.png` | 새 개발자 도구 아이콘 |
 | `1.7/Languages/` | 1.7용 아이콘 툴팁 번역 |
 
@@ -43,7 +43,9 @@
 
 ## Lilly Developer Tools Position과의 관계
 
-`Lilly.DeveloperToolsPosition`은 `WindowStack.ImmediateWindow()`에서 개발자 도구 전용 Window ID `1593759361`의 Rect를 변경한다. 이 프로젝트는 그 모드의 DLL이나 내부 클래스를 참조하지 않는다. 새 아이콘을 바닐라 `DebugWindowsOpener.DrawButtons()`가 그리는 동일한 `WidgetRow`에 삽입하므로, 위치 모드가 창의 위치와 입력 영역을 이동시키면 새 버튼도 자동으로 함께 이동한다. About의 `loadAfter`는 선택적 위치 모드가 활성화되어 있을 때의 모드 로드 순서만 지정하며 필수 의존성으로 만들지 않는다.
+`Lilly.DeveloperToolsPosition`은 `WindowStack.ImmediateWindow()`에서 개발자 도구 전용 Window ID `1593759361`의 Rect를 변경한다. 이 프로젝트는 그 모드의 DLL이나 내부 클래스를 참조하지 않는다. 새 아이콘을 바닐라 `DebugWindowsOpener.DrawButtons()`가 그리는 동일한 `WidgetRow`에 삽입하므로, 위치 모드가 창의 위치와 입력 영역을 이동시키면 새 버튼도 자동으로 함께 이동한다.
+
+**Lilly Developer Tools Position은 선택적 호환 모드이며 필수 의존성이나 `loadAfter` 설정으로 지정하지 않는다.** 두 모드는 동일한 개발자 도구 창을 서로 독립적인 Harmony 패치 지점에서 수정하므로 로드 순서를 강제할 필요가 없다.
 
 ## 수정 시 주의사항
 
@@ -62,5 +64,6 @@
 3. 모드 → 월드 폰 → PawnKindDef 모드 → PawnKindDef 순으로 선택할 수 있는지 확인한다.
 4. 마지막 선택 뒤 지도 클릭으로 폰이 정상 배치되는지 확인한다.
 5. `Lilly Developer Tools Position`을 함께 켜고 X/Y 위치를 변경했을 때 아이콘 및 클릭 영역이 기존 버튼과 함께 이동하는지 확인한다.
-6. 월드 화면이나 지도 없는 상태에서 버튼이 표시되지 않는지 확인한다.
-7. 원본 `Spawning > Spawn world pawn...`도 같은 모드 그룹 선택창을 여는지 확인한다.
+6. 해당 위치 모드를 비활성화해도 이 패치의 버튼이 정상 표시되고 작동하는지 확인한다.
+7. 월드 화면이나 지도 없는 상태에서 버튼이 표시되지 않는지 확인한다.
+8. 원본 `Spawning > Spawn world pawn...`도 같은 모드 그룹 선택창을 여는지 확인한다.
