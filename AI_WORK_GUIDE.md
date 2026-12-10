@@ -23,7 +23,9 @@
 - 개발자 도구 아이콘은 SpawnWorldPawnModGrouping.Open()을 호출한다.
 - 단일 Dialog_SpawnPawnMenu에 월드 폰 모드 그룹과 고정 폰 모드 그룹을 모두 추가한다.
 - 모드 제목은 클릭할 수 없는 구분 제목으로 표시하고 제목 바로 아래에 폰 항목을 나열한다.
-- 통합 목록은 커스텀 DoWindowContents에서 한 열 세로 레이아웃과 명시적 스크롤 영역을 사용한다. 바닐라 Dialog_OptionLister의 자동 열 분할/높이 계산에 의존하지 않는다.
+- 통합 목록은 커스텀 DoWindowContents에서 다중 열 균형 배치와 명시적 스크롤 영역을 사용한다. 바닐라 Dialog_OptionLister의 자동 열 분할/높이 계산에 의존하지 않는다.
+- 모드 그룹 단위로 유지하고 가장 짧은 열에 다음 그룹을 배치한다. 최소 열 너비는 310px, 열 간격은 14px이다.
+- viewRect의 세로 크기는 제목 높이와 가장 높은 열의 실제 높이를 기준으로 산출한다.
 - Dialog_DebugOptionLister 상속 계약상 추상 DoListingItems(Rect, float)를 구현해야 한다. 실제 렌더링은 DoWindowContents에서 처리하므로 DoListingItems는 빈 구현으로 둔다.
 - 검색 필터로 표시되는 항목을 계산한 다음 각 행의 실제 높이로 viewRect 높이를 산출해 마지막 항목이 잘리지 않도록 한다.
 - 월드 폰 행을 선택하면 기존 바닐라 PawnKindDef 선택/배치 흐름을 이어간다.

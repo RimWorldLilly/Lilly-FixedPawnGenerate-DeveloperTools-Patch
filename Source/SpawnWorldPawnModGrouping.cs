@@ -345,9 +345,9 @@ internal static class SpawnWorldPawnModGrouping
         }
 
         /// <summary>
-        /// Use one vertical column with an explicitly sized scroll view.
-        /// The vanilla lister distributes rows across columns and can clip the
-        /// last entries when the combined list becomes long.
+        /// Uses several balanced columns to make better use of horizontal space.
+        /// The scroll view grows to the tallest column, so overflow remains scrollable
+        /// instead of being clipped at the bottom.
         /// </summary>
         public override void DoWindowContents(Rect inRect)
         {
@@ -364,91 +364,149 @@ internal static class SpawnWorldPawnModGrouping
             Rect outRect = new(inRect);
             outRect.yMin += 35f;
 
-            float contentWidth = Mathf.Max(1f, outRect.width - 16f);
-            List<SpawnPawnMenuEntry> visibleEntries = GetVisibleEntries();
-            float contentHeight = CalculateContentHeight(visibleEntries, contentWidth);
+            const float scrollBarWidth = 16f;
+            const float minimumColumnWidth = 310f;
+            const float columnGap = 14f;
 
-            Rect viewRect = new(
-                0f,
-                0f,
-                contentWidth,
-                Mathf.Max(outRect.height, contentHeight + 8f));
+            float contentWidth = Mathf.Max(1f, outRect.width - scrollBarWidth);
+            int columnCount = Mathf.Max(
+                1,
+                Mathf.FloorToInt((contentWidth + columnGap) / (minimumColumnWidth + columnGap)));
+            float columnWidth = (contentWidth - columnGap * (columnCount - 1)) / columnCount;
+
+            List<SpawnPawnMenuEntry> visibleEntries = GetVisibleEntries();
+            List<List<SpawnPawnMenuEntry>> blocks = BuildGroupBlocks(visibleEntries);
+
+            List<List<List<SpawnPawnMenuEntry>>> columns = new();
+            List<float> columnHeights = new();
+
+            for (int i = 0; i < columnCount; i++)
+            {
+                columns.Add(new List<List<SpawnPawnMenuEntry>>());
+                columnHeights.Add(0f);
+            }
+
+            // Keep each mod group together, assigning the next group to the
+            // currently shortest column to balance the overall layout.
+            foreach (List<SpawnPawnMenuEntry> block in blocks)
+            {
+                float blockHeight = CalculateBlockHeight(block, columnWidth);
+                int targetColumn = 0;
+
+                for (int i = 1; i < columnCount; i++)
+                {
+                    if (columnHeights[i] < columnHeights[targetColumn])
+                    {
+                        targetColumn = i;
+                    }
+                }
+
+                columns[targetColumn].Add(block);
+                columnHeights[targetColumn] += blockHeight;
+            }
+
+            Text.Font = GameFont.Small;
+            Text.WordWrap = true;
+            float titleHeight = Text.CalcHeight(title, contentWidth);
+            float tallestColumn = columnHeights.Count > 0 ? columnHeights.Max() : 0f;
+            float viewHeight = Mathf.Max(
+                outRect.height,
+                titleHeight + verticalSpacing + tallestColumn + 8f);
+
+            Rect viewRect = new(0f, 0f, contentWidth, viewHeight);
+
+            Action? selectedAction = null;
+            string? selectedLabel = null;
+            EntryKind selectedKind = EntryKind.Information;
+            bool selectionMade = false;
 
             DevGUI.BeginScrollView(outRect, ref scrollPosition, viewRect, true);
             try
             {
-                float curY = 0f;
+                DevGUI.Label(new Rect(0f, 0f, contentWidth, titleHeight), title);
 
-                Text.Font = GameFont.Small;
-                Text.WordWrap = true;
-                float titleHeight = Text.CalcHeight(title, contentWidth);
-                DevGUI.Label(new Rect(0f, curY, contentWidth, titleHeight), title);
-                curY += titleHeight + verticalSpacing;
+                float columnsStartY = titleHeight + verticalSpacing;
 
-                foreach (SpawnPawnMenuEntry entry in visibleEntries)
+                for (int columnIndex = 0; columnIndex < columns.Count && !selectionMade; columnIndex++)
                 {
-                    switch (entry.Kind)
+                    float curX = columnIndex * (columnWidth + columnGap);
+                    float curY = columnsStartY;
+
+                    foreach (List<SpawnPawnMenuEntry> block in columns[columnIndex])
                     {
-                        case EntryKind.Header:
+                        foreach (SpawnPawnMenuEntry entry in block)
                         {
-                            Text.Font = GameFont.Small;
-                            Text.WordWrap = true;
-                            GUI.color = new Color(0.55f, 0.85f, 1f);
-
-                            float height = Text.CalcHeight(entry.Label, contentWidth);
-                            DevGUI.Label(new Rect(0f, curY, contentWidth, height), entry.Label);
-                            curY += height + verticalSpacing;
-
-                            GUI.color = Color.white;
-                            break;
-                        }
-
-                        case EntryKind.Information:
-                        {
-                            Text.Font = GameFont.Small;
-                            Text.WordWrap = true;
-                            GUI.color = Color.gray;
-
-                            float height = Text.CalcHeight(entry.Label, contentWidth);
-                            DevGUI.Label(new Rect(0f, curY, contentWidth, height), entry.Label);
-                            curY += height + verticalSpacing;
-
-                            GUI.color = Color.white;
-                            break;
-                        }
-
-                        case EntryKind.Action:
-                        case EntryKind.Tool:
-                        {
-                            Text.Font = GameFont.Tiny;
-                            bool oldWordWrap = Text.WordWrap;
-                            Text.WordWrap = false;
-
-                            Rect buttonRect = new(0f, curY, contentWidth, 22f);
-                            bool clicked = DevGUI.ButtonText(
-                                buttonRect,
-                                "  " + entry.Label,
-                                TextAnchor.MiddleLeft);
-
-                            Text.WordWrap = oldWordWrap;
-                            curY += 22f + verticalSpacing;
-
-                            if (clicked)
+                            switch (entry.Kind)
                             {
-                                Close(true);
-
-                                if (entry.Kind == EntryKind.Action)
+                                case EntryKind.Header:
                                 {
-                                    entry.Method?.Invoke();
-                                }
-                                else
-                                {
-                                    DebugTools.curTool = new DebugTool(entry.Label, entry.Method!, null);
+                                    Text.Font = GameFont.Small;
+                                    Text.WordWrap = true;
+                                    GUI.color = new Color(0.55f, 0.85f, 1f);
+
+                                    string headerLabel = "# " + entry.Label;
+                                    float height = Text.CalcHeight(headerLabel, columnWidth);
+                                    DevGUI.Label(
+                                        new Rect(curX, curY, columnWidth, height),
+                                        headerLabel);
+                                    curY += height + verticalSpacing;
+
+                                    GUI.color = Color.white;
+                                    break;
                                 }
 
-                                return;
+                                case EntryKind.Information:
+                                {
+                                    Text.Font = GameFont.Small;
+                                    Text.WordWrap = true;
+                                    GUI.color = Color.gray;
+
+                                    float height = Text.CalcHeight(entry.Label, columnWidth);
+                                    DevGUI.Label(
+                                        new Rect(curX, curY, columnWidth, height),
+                                        entry.Label);
+                                    curY += height + verticalSpacing;
+
+                                    GUI.color = Color.white;
+                                    break;
+                                }
+
+                                case EntryKind.Action:
+                                case EntryKind.Tool:
+                                {
+                                    Text.Font = GameFont.Tiny;
+                                    bool oldWordWrap = Text.WordWrap;
+                                    Text.WordWrap = false;
+
+                                    Rect buttonRect = new(curX, curY, columnWidth, 22f);
+                                    bool clicked = DevGUI.ButtonText(
+                                        buttonRect,
+                                        "  " + entry.Label,
+                                        TextAnchor.MiddleLeft);
+
+                                    Text.WordWrap = oldWordWrap;
+                                    curY += 22f + verticalSpacing;
+
+                                    if (clicked)
+                                    {
+                                        selectedAction = entry.Method;
+                                        selectedLabel = entry.Label;
+                                        selectedKind = entry.Kind;
+                                        selectionMade = true;
+                                    }
+
+                                    break;
+                                }
                             }
 
+                            if (selectionMade)
+                            {
+                                break;
+                            }
+                        }
+
+                        if (selectionMade)
+                        {
                             break;
                         }
                     }
@@ -459,6 +517,72 @@ internal static class SpawnWorldPawnModGrouping
                 GUI.color = Color.white;
                 DevGUI.EndScrollView();
             }
+
+            if (selectionMade && selectedAction != null)
+            {
+                Close(true);
+
+                if (selectedKind == EntryKind.Action)
+                {
+                    selectedAction();
+                }
+                else
+                {
+                    DebugTools.curTool = new DebugTool(selectedLabel ?? string.Empty, selectedAction, null);
+                }
+            }
+        }
+
+        private static List<List<SpawnPawnMenuEntry>> BuildGroupBlocks(
+            List<SpawnPawnMenuEntry> visibleEntries)
+        {
+            List<List<SpawnPawnMenuEntry>> blocks = new();
+            List<SpawnPawnMenuEntry>? currentBlock = null;
+
+            foreach (SpawnPawnMenuEntry entry in visibleEntries)
+            {
+                if (entry.Kind == EntryKind.Header || currentBlock == null)
+                {
+                    currentBlock = new List<SpawnPawnMenuEntry>();
+                    blocks.Add(currentBlock);
+                }
+
+                currentBlock.Add(entry);
+            }
+
+            return blocks;
+        }
+
+        private float CalculateBlockHeight(
+            List<SpawnPawnMenuEntry> block,
+            float columnWidth)
+        {
+            float height = 0f;
+
+            foreach (SpawnPawnMenuEntry entry in block)
+            {
+                switch (entry.Kind)
+                {
+                    case EntryKind.Header:
+                        Text.Font = GameFont.Small;
+                        Text.WordWrap = true;
+                        height += Text.CalcHeight("# " + entry.Label, columnWidth) + verticalSpacing;
+                        break;
+
+                    case EntryKind.Information:
+                        Text.Font = GameFont.Small;
+                        Text.WordWrap = true;
+                        height += Text.CalcHeight(entry.Label, columnWidth) + verticalSpacing;
+                        break;
+
+                    case EntryKind.Action:
+                    case EntryKind.Tool:
+                        height += 22f + verticalSpacing;
+                        break;
+                }
+            }
+
+            return height;
         }
 
         private List<SpawnPawnMenuEntry> GetVisibleEntries()
