@@ -1,4 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LanguageData>
-  <LillyFPGen_SpawnWorldPawnToolbarTooltip>Open the mod-grouped world pawn selector and spawn the selected pawn on the current map.</LillyFPGen_SpawnWorldPawnToolbarTooltip>
+  <LillyFPGen_SpawnWorldPawnToolbarTooltip>Open the pawn spawn menu. Choose a world pawn or a Fixed Pawn Generate definition.</LillyFPGen_SpawnWorldPawnToolbarTooltip>
+  <LillyFPGen_SpawnPawnMenuHeader>Spawn pawn</LillyFPGen_SpawnPawnMenuHeader>
+  <LillyFPGen_SpawnWorldPawnsOption>Spawn world pawn...</LillyFPGen_SpawnWorldPawnsOption>
+  <LillyFPGen_SpawnFixedPawnsOption>Spawn fixed pawn...</LillyFPGen_SpawnFixedPawnsOption>
+  <LillyFPGen_FixedPawnModsHeader>Fixed pawns by mod</LillyFPGen_FixedPawnModsHeader>
+  <LillyFPGen_NoFixedPawnDefs>No Fixed Pawn Generate definitions were found.</LillyFPGen_NoFixedPawnDefs>
+  <LillyFPGen_FixedPawnsForModHeader>Fixed pawns — {0}</LillyFPGen_FixedPawnsForModHeader>
 </LanguageData>

@@ -16,6 +16,7 @@
     <CopyLocalLockFileAssemblies>false</CopyLocalLockFileAssemblies>
     <GameRoot Condition="'$(GameRoot)' == ''">$(MSBuildProjectDirectory)\..\..\..</GameRoot>
     <HarmonyPath Condition="'$(HarmonyPath)' == ''">$(GameRoot)\..\..\workshop\content\294100\2009463077\1.7\Assemblies\0Harmony.dll</HarmonyPath>
+    <FixedPawnGeneratePath Condition="'$(FixedPawnGeneratePath)' == ''">$(GameRoot)\..\..\workshop\content\294100\3270351598\1.7\Assemblies\FixedPawnGenerate.dll</FixedPawnGeneratePath>
   </PropertyGroup>
 
   <ItemGroup>
@@ -29,6 +30,10 @@
     </Reference>
     <Reference Include="0Harmony">
       <HintPath>$(HarmonyPath)</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="FixedPawnGenerate">
+      <HintPath>$(FixedPawnGeneratePath)</HintPath>
       <Private>false</Private>
     </Reference>
   </ItemGroup>

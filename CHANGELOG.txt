@@ -1,3 +1,11 @@
+v1.2.3
+- [추가] 개발자 도구 아이콘 메뉴에 Fixed Pawn Generate 고정 폰 생성 진입 항목 추가
+- [추가] FixedPawnDef를 출처 모드별로 그룹화해 선택하는 목록 추가
+- [호환] 원본 FixedPawnUtility.GenerateFixedPawnWithDef 및 GenPlace.TryPlaceThing 흐름을 호출해 XML의 고정 폰 설정을 그대로 적용
+- [빌드] Fixed Pawn Generate 1.7 어셈블리 참조와 Build.bat 사전 검사 추가
+- [번역] 새 생성 메뉴의 영어/한국어 번역 추가
+- [문서] README 및 AI 작업 지침 갱신
+
 v1.1.2
 - [수정] 불필요한 Lilly Developer Tools Position 선행 로드(loadAfter) 설정 제거
 - [호환] 위치 조정 모드가 없어도 개발자 도구 아이콘 추가 기능이 독립적으로 동작하도록 로드 순서 의존성 제거

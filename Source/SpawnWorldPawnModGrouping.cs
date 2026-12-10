@@ -1,3 +1,4 @@
+using FixedPawnGenerate;
 using HarmonyLib;
 using LudeonTK;
 using RimWorld;
@@ -6,16 +7,14 @@ using Verse;
 namespace Lilly.FixedPawnGenerateDeveloperToolsPatch;
 
 /// <summary>
-/// Replaces the vanilla world-pawn debug selector with a nested selector grouped
-/// by the mod that supplied each pawn kind. The second stage is grouped again
-/// by the mod that supplied the PawnKindDef being used to redress the pawn.
+/// Replaces the vanilla world-pawn debug selector with the existing mod-grouped selector.
 /// </summary>
 [HarmonyPatch(typeof(DebugToolsSpawning), "SpawnWorldPawn")]
 internal static class Patch_SpawnWorldPawn
 {
     private static bool Prefix()
     {
-        SpawnWorldPawnModGrouping.Open();
+        SpawnWorldPawnModGrouping.OpenWorldPawns();
         return false;
     }
 }
@@ -32,7 +31,33 @@ internal static class PatchBootstrap
 
 internal static class SpawnWorldPawnModGrouping
 {
+    /// <summary>
+    /// Entry point for the developer-toolbar icon. It offers both the vanilla
+    /// world-pawn flow and Fixed Pawn Generate's registered FixedPawnDefs.
+    /// </summary>
     internal static void Open()
+    {
+        List<DebugMenuOption> options =
+        [
+            new(
+                "LillyFPGen_SpawnWorldPawnsOption".Translate(),
+                DebugMenuOptionMode.Action,
+                OpenWorldPawns),
+            new(
+                "LillyFPGen_SpawnFixedPawnsOption".Translate(),
+                DebugMenuOptionMode.Action,
+                OpenFixedPawnMods)
+        ];
+
+        Find.WindowStack.Add(new Dialog_DebugOptionListLister(
+            options,
+            "LillyFPGen_SpawnPawnMenuHeader".Translate()));
+    }
+
+    /// <summary>
+    /// Preserves the vanilla Spawn world pawn menu behavior.
+    /// </summary>
+    internal static void OpenWorldPawns()
     {
         List<Pawn> worldPawns = Find.WorldPawns.AllPawnsAlive
             .Where(pawn => pawn != null)
@@ -68,6 +93,80 @@ internal static class SpawnWorldPawnModGrouping
             .ToList();
 
         Find.WindowStack.Add(new Dialog_DebugOptionListLister(modOptions, "World pawns by mod"));
+    }
+
+    /// <summary>
+    /// Reads resolved FixedPawnDef entries from Fixed Pawn Generate itself.
+    /// Abstract XML parent templates are not entries in DefDatabase.AllDefs.
+    /// </summary>
+    private static void OpenFixedPawnMods()
+    {
+        List<FixedPawnDef> fixedPawnDefs = DefDatabase<FixedPawnDef>.AllDefs
+            .ToList();
+
+        if (fixedPawnDefs.Count == 0)
+        {
+            Find.WindowStack.Add(new Dialog_DebugOptionListLister(
+                new List<DebugMenuOption>
+                {
+                    new(
+                        "LillyFPGen_NoFixedPawnDefs".Translate(),
+                        DebugMenuOptionMode.Action,
+                        () => { })
+                },
+                "LillyFPGen_FixedPawnModsHeader".Translate()));
+            return;
+        }
+
+        List<DebugMenuOption> modOptions = fixedPawnDefs
+            .GroupBy(def => def.modContentPack)
+            .OrderBy(group => group.Key?.Name ?? "Unknown mod", StringComparer.OrdinalIgnoreCase)
+            .ThenBy(group => group.Key?.PackageId ?? string.Empty, StringComparer.OrdinalIgnoreCase)
+            .Select(group =>
+            {
+                List<FixedPawnDef> defsForMod = group
+                    .OrderBy(def => def.defName, StringComparer.OrdinalIgnoreCase)
+                    .ToList();
+                string modLabel = GetModLabel(group.Key);
+
+                return new DebugMenuOption(
+                    $"{modLabel} ({defsForMod.Count})",
+                    DebugMenuOptionMode.Action,
+                    () => OpenFixedPawnsForMod(defsForMod, modLabel));
+            })
+            .ToList();
+
+        Find.WindowStack.Add(new Dialog_DebugOptionListLister(
+            modOptions,
+            "LillyFPGen_FixedPawnModsHeader".Translate()));
+    }
+
+    private static void OpenFixedPawnsForMod(List<FixedPawnDef> defs, string modLabel)
+    {
+        List<DebugMenuOption> defOptions = defs
+            .OrderBy(def => def.defName, StringComparer.OrdinalIgnoreCase)
+            .Select(def => new DebugMenuOption(
+                def.isUnique ? $"{def.defName} ★" : def.defName,
+                DebugMenuOptionMode.Tool,
+                () => GenerateAndPlaceFixedPawn(def)))
+            .ToList();
+
+        Find.WindowStack.Add(new Dialog_DebugOptionListLister(
+            defOptions,
+            "LillyFPGen_FixedPawnsForModHeader".Translate(modLabel)));
+    }
+
+    /// <summary>
+    /// Mirrors Fixed Pawn Generate's own FPG: Spawn fixed pawn debug action:
+    /// GenerateFixedPawnWithDef, followed by GenPlace.TryPlaceThing.
+    /// </summary>
+    private static void GenerateAndPlaceFixedPawn(FixedPawnDef def)
+    {
+        Pawn pawn = FixedPawnUtility.GenerateFixedPawnWithDef(def);
+        if (pawn != null)
+        {
+            GenPlace.TryPlaceThing(pawn, UI.MouseCell(), Find.CurrentMap, ThingPlaceMode.Near);
+        }
     }
 
     private static void OpenWorldPawnsForMod(List<Pawn> pawns, string modLabel)
@@ -207,8 +306,6 @@ internal static class SpawnWorldPawnModGrouping
 
     private static ModContentPack? GetSourceMod(Pawn pawn)
     {
-        // PawnKindDef is the most useful source: it identifies which mod
-        // contributed this pawn kind, even when the race itself is vanilla.
         return pawn.kindDef?.modContentPack ?? pawn.def?.modContentPack;
     }
 
