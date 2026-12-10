@@ -6,11 +6,11 @@
   <supportedVersions>
     <li>1.7</li>
   </supportedVersions>
-  <modVersion IgnoreIfNoMatchingField="True">1.2.3</modVersion>
+  <modVersion IgnoreIfNoMatchingField="True">1.2.4</modVersion>
   <description>
-    Adds a developer-toolbar menu for spawning mod-grouped world pawns or Fixed Pawn Generate definitions, using the original Fixed Pawn Generate generation utility.
+    Shows mod-grouped world pawns and Fixed Pawn Generate pawn definitions together on one developer-toolbar page.
 
-    개발자 도구 아이콘에서 월드 폰 또는 Fixed Pawn Generate의 고정 폰 Def를 모드별로 선택하고 생성합니다.
+    개발자 도구 아이콘에서 월드 폰과 Fixed Pawn Generate 고정 폰을 모드별로 한 페이지에 표시합니다.
   </description>
   <modDependencies>
     <li>

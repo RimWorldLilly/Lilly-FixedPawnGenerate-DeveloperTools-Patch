@@ -1,10 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LanguageData>
-  <LillyFPGen_SpawnWorldPawnToolbarTooltip>폰 생성 메뉴를 엽니다. 월드 폰 또는 Fixed Pawn Generate 고정 폰을 선택할 수 있습니다.</LillyFPGen_SpawnWorldPawnToolbarTooltip>
-  <LillyFPGen_SpawnPawnMenuHeader>폰 생성</LillyFPGen_SpawnPawnMenuHeader>
-  <LillyFPGen_SpawnWorldPawnsOption>월드 폰 생성...</LillyFPGen_SpawnWorldPawnsOption>
-  <LillyFPGen_SpawnFixedPawnsOption>고정 폰 생성...</LillyFPGen_SpawnFixedPawnsOption>
-  <LillyFPGen_FixedPawnModsHeader>모드별 고정 폰</LillyFPGen_FixedPawnModsHeader>
+  <LillyFPGen_SpawnWorldPawnToolbarTooltip>월드 폰과 고정 폰을 모드별로 한 목록에서 선택합니다.</LillyFPGen_SpawnWorldPawnToolbarTooltip>
+  <LillyFPGen_SpawnPawnMenuHeader>모드별 폰 생성 목록</LillyFPGen_SpawnPawnMenuHeader>
+  <LillyFPGen_WorldPawnModHeader>월드 폰 — {0}</LillyFPGen_WorldPawnModHeader>
+  <LillyFPGen_FixedPawnModHeader>고정 폰 — {0}</LillyFPGen_FixedPawnModHeader>
+  <LillyFPGen_NoLivingWorldPawns>생존한 월드 폰이 없습니다.</LillyFPGen_NoLivingWorldPawns>
   <LillyFPGen_NoFixedPawnDefs>Fixed Pawn Generate에서 불러온 고정 폰 정의가 없습니다.</LillyFPGen_NoFixedPawnDefs>
-  <LillyFPGen_FixedPawnsForModHeader>고정 폰 선택 — {0}</LillyFPGen_FixedPawnsForModHeader>
 </LanguageData>
