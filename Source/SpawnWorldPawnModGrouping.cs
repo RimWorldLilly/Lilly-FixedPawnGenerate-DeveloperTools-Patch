@@ -123,11 +123,39 @@ internal static class SpawnWorldPawnModGrouping
 
             foreach (FixedPawnDef def in defsForMod)
             {
+                string label = def.defName;
+                if (def.isUnique)
+                {
+                    int mapCount = CountUniquePawnsOnCurrentMap(def);
+                    label = "LillyFPGen_UniqueFixedPawnMapCount".Translate(def.defName, mapCount);
+                }
+
                 entries.Add(SpawnPawnMenuEntry.Tool(
-                    def.isUnique ? $"{def.defName} ★" : def.defName,
+                    label,
                     () => GenerateAndPlaceFixedPawn(def)));
             }
         }
+    }
+
+    /// <summary>
+    /// Counts only pawns registered to this exact unique FixedPawnDef
+    /// and currently spawned on the active map.
+    /// </summary>
+    private static int CountUniquePawnsOnCurrentMap(FixedPawnDef def)
+    {
+        Map? currentMap = Find.CurrentMap;
+        GameComponent_FixedPawn? manager = FixedPawnUtility.Manager;
+
+        if (currentMap == null || manager == null)
+        {
+            return 0;
+        }
+
+        return currentMap.mapPawns.AllPawns.Count(pawn =>
+            pawn != null &&
+            pawn.Spawned &&
+            pawn.Map == currentMap &&
+            manager.GetDef(pawn) == def);
     }
 
     /// <summary>

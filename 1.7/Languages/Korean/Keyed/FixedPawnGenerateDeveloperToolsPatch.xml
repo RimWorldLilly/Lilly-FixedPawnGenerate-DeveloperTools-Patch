@@ -6,4 +6,5 @@
   <LillyFPGen_FixedPawnModHeader>고정 폰 — {0}</LillyFPGen_FixedPawnModHeader>
   <LillyFPGen_NoLivingWorldPawns>생존한 월드 폰이 없습니다.</LillyFPGen_NoLivingWorldPawns>
   <LillyFPGen_NoFixedPawnDefs>Fixed Pawn Generate에서 불러온 고정 폰 정의가 없습니다.</LillyFPGen_NoFixedPawnDefs>
+  <LillyFPGen_UniqueFixedPawnMapCount>{0} ★ (지도: {1})</LillyFPGen_UniqueFixedPawnMapCount>
 </LanguageData>

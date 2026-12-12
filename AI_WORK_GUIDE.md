@@ -30,6 +30,11 @@
 - 검색 필터로 표시되는 항목을 계산한 다음 각 행의 실제 높이로 viewRect 높이를 산출해 마지막 항목이 잘리지 않도록 한다.
 - 월드 폰 행을 선택하면 기존 바닐라 PawnKindDef 선택/배치 흐름을 이어간다.
 - 고정 폰 행을 선택하면 원본 FixedPawnUtility.GenerateFixedPawnWithDef 및 GenPlace.TryPlaceThing을 호출한다.
+- FixedPawnDef.isUnique가 true인 항목은 목록 생성 시 현재 지도 수량을 이름 옆에 표시한다.
+- 수량은 Find.CurrentMap.mapPawns.AllPawns에서 Spawned 상태이고 pawn.Map이 현재 지도인 폰만 검사한다.
+- 폰의 FixedPawnDef 식별은 FixedPawnUtility.Manager.GetDef(pawn) == def로 판정한다. 종족/PawnKindDef/name 비교로 추정하지 않는다.
+- GameComponent_FixedPawn.GetPawn(def)는 해당 Def의 첫 폰 하나만 반환하므로 전체 수량 집계에 사용하지 않는다. 정확한 Def 연결을 가진 현재 지도 폰을 모두 센다.
+- 수량은 목록을 열 때 계산한 스냅샷이며, 다시 열면 갱신된다.
 - 바닐라 Spawn world pawn 메뉴는 월드 폰 그룹만 같은 형식의 한 페이지 목록으로 표시한다.
 
 ## Fixed Pawn Generate 통합
@@ -38,6 +43,9 @@
 - 타입: FixedPawnGenerate.FixedPawnDef, FixedPawnGenerate.FixedPawnUtility
 - Def 검색: DefDatabase<FixedPawnDef>.AllDefs. XML을 별도로 파싱하거나 Abstract 부모 Def를 직접 열거하지 않는다.
 - 모드 구분: Def.modContentPack
+- 고유폰 판별: FixedPawnDef.isUnique
+- 폰과 Def 연결 조회: FixedPawnUtility.Manager.GetDef(pawn)
+- 지도 수량 집계: Find.CurrentMap.mapPawns.AllPawns에서 Spawned 및 Map 일치 + Manager.GetDef(pawn) == def
 - 생성 호출: FixedPawnUtility.GenerateFixedPawnWithDef(def)
 - 배치 호출: GenPlace.TryPlaceThing(pawn, UI.MouseCell(), Find.CurrentMap, ThingPlaceMode.Near)
 

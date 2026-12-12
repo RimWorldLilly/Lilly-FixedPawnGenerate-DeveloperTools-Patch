@@ -10,6 +10,7 @@ RimWorld 1.7용 호환 패치 모드입니다.
 4. 월드 폰 항목을 선택하면 기존 바닐라 흐름대로 PawnKindDef를 선택한 뒤 지도에 배치합니다.
 5. 고정 폰 항목은 Fixed Pawn Generate가 이미 로드한 DefDatabase<FixedPawnDef>.AllDefs에서 가져옵니다. XML을 다시 읽지 않으며 Abstract=true 상속 템플릿은 목록에 나오지 않습니다.
 6. 고정 폰은 원본 FixedPawnUtility.GenerateFixedPawnWithDef 및 GenPlace.TryPlaceThing 호출로 생성합니다.
+7. `isUnique=true`인 고유폰 항목에는 현재 지도에 존재하는 해당 고유폰 수량을 함께 표시합니다. Fixed Pawn Generate 관리자가 각 폰에 기록한 `FixedPawnDef` 연결을 기준으로 세므로, 같은 종족이나 PawnKindDef를 사용하는 일반 폰은 포함하지 않습니다.
 
 ## 목록은 화면 너비에 맞춰 최소 열 너비를 유지하며 여러 열로 배치합니다. 각 모드 그룹은 한 열 안에 유지하고, 현재 가장 짧은 열에 다음 그룹을 배치해 빈 공간을 줄입니다. 스크롤 높이는 가장 높은 열을 기준으로 계산합니다.
 
@@ -25,8 +26,10 @@ RimWorld 1.7용 호환 패치 모드입니다.
       Pawn 3
 
     # 고정 폰 — Mod 1 [package.id]
-      Fixed Pawn 1
-      Fixed Pawn 2
+      Fixed Pawn 1 ★ (지도: 1)
+      Fixed Pawn 2 ★ (지도: 0)
+
+고유폰 수량은 목록을 열 때 현재 지도를 기준으로 집계합니다. 다른 지도 및 월드 폰은 제외되며, 목록을 다시 열면 수량이 갱신됩니다.
 
 ## 호환성
 

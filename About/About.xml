@@ -6,11 +6,11 @@
   <supportedVersions>
     <li>1.7</li>
   </supportedVersions>
-  <modVersion IgnoreIfNoMatchingField="True">1.2.7</modVersion>
+  <modVersion IgnoreIfNoMatchingField="True">1.3.9</modVersion>
   <description>
-    Shows mod-grouped world pawns and Fixed Pawn Generate pawn definitions together on one developer-toolbar page.
+    Shows mod-grouped world pawns and Fixed Pawn Generate pawn definitions together on one developer-toolbar page. Displays the current-map count for each unique fixed pawn.
 
-    개발자 도구 아이콘에서 월드 폰과 Fixed Pawn Generate 고정 폰을 모드별로 한 페이지에 표시합니다.
+    개발자 도구 아이콘에서 월드 폰과 Fixed Pawn Generate 고정 폰을 모드별로 한 페이지에 표시하며, 고유폰 항목에는 현재 지도 수량을 표시합니다.
   </description>
   <modDependencies>
     <li>

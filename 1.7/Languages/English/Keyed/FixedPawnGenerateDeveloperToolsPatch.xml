@@ -6,4 +6,5 @@
   <LillyFPGen_FixedPawnModHeader>Fixed pawns — {0}</LillyFPGen_FixedPawnModHeader>
   <LillyFPGen_NoLivingWorldPawns>No living world pawns were found.</LillyFPGen_NoLivingWorldPawns>
   <LillyFPGen_NoFixedPawnDefs>No Fixed Pawn Generate definitions were found.</LillyFPGen_NoFixedPawnDefs>
+  <LillyFPGen_UniqueFixedPawnMapCount>{0} ★ (On map: {1})</LillyFPGen_UniqueFixedPawnMapCount>
 </LanguageData>
