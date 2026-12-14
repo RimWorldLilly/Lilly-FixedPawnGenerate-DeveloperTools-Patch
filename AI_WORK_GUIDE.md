@@ -8,7 +8,7 @@
 - 대상: RimWorld 1.7
 - 필수 의존성: Harmony (brrainz.harmony), Fixed Pawn Generate (LotusLand.FixedPawnGenerate)
 - 선택적 호환 모드: Lilly Developer Tools Position (Lilly.DeveloperToolsPosition)
-- 목적: 개발자 도구 아이콘 하나에서 월드 폰과 Fixed Pawn Generate 고정 폰을 한 페이지 목록으로 제공
+- 목적: 개발자 도구 상단 아이콘과 바닐라 Spawn world pawn 디버그 메뉴 양쪽에서 월드 폰과 Fixed Pawn Generate 고정 폰을 동일한 모드별 한 페이지 목록으로 제공
 
 ## 핵심 파일
 
@@ -21,7 +21,8 @@
 ## 목록 구조
 
 - 개발자 도구 아이콘은 SpawnWorldPawnModGrouping.Open()을 호출한다.
-- 단일 Dialog_SpawnPawnMenu에 월드 폰 모드 그룹과 고정 폰 모드 그룹을 모두 추가한다.
+- 개발자 도구 아이콘과 바닐라 Spawn world pawn 디버그 메뉴가 동일한 Dialog_SpawnPawnMenu 목록 생성 경로를 사용한다.
+- 두 진입점 모두 월드 폰 모드 그룹과 Fixed Pawn Generate 고정 폰 모드를 모두 추가한다.
 - 모드 제목은 클릭할 수 없는 구분 제목으로 표시하고 제목 바로 아래에 폰 항목을 나열한다.
 - 통합 목록은 커스텀 DoWindowContents에서 다중 열 균형 배치와 명시적 스크롤 영역을 사용한다. 바닐라 Dialog_OptionLister의 자동 열 분할/높이 계산에 의존하지 않는다.
 - 모드 그룹 단위로 유지하고 가장 짧은 열에 다음 그룹을 배치한다. 최소 열 너비는 310px, 열 간격은 14px이다.
@@ -35,7 +36,7 @@
 - 폰의 FixedPawnDef 식별은 FixedPawnUtility.Manager.GetDef(pawn) == def로 판정한다. 종족/PawnKindDef/name 비교로 추정하지 않는다.
 - GameComponent_FixedPawn.GetPawn(def)는 해당 Def의 첫 폰 하나만 반환하므로 전체 수량 집계에 사용하지 않는다. 정확한 Def 연결을 가진 현재 지도 폰을 모두 센다.
 - 수량은 목록을 열 때 계산한 스냅샷이며, 다시 열면 갱신된다.
-- 바닐라 Spawn world pawn 메뉴는 월드 폰 그룹만 같은 형식의 한 페이지 목록으로 표시한다.
+- 바닐라 Spawn world pawn 메뉴도 월드 폰과 고정 폰 그룹을 같은 형식의 한 페이지 목록으로 표시한다. Fixed Pawn Generate는 이 패치의 필수 의존성이므로 해당 Def 목록을 함께 읽는다.
 
 ## Fixed Pawn Generate 통합
 

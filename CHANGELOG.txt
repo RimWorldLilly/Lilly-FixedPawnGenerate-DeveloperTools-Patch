@@ -1,3 +1,9 @@
+v1.4.11
+- [개선] 바닐라 디버그 메뉴의 Spawn world pawn...에도 개발자 도구 아이콘과 동일한 통합 목록 적용
+- [추가] 디버그 메뉴 목록에 Fixed Pawn Generate 고정 폰을 모드별 그룹으로 표시
+- [개선] 두 진입점이 동일한 목록 제목과 검색/스크롤 레이아웃을 공유
+- [문서] AI_WORK_GUIDE와 README의 메뉴 구성을 최신 동작으로 갱신
+
 v1.3.9
 - [추가] isUnique=true인 고정 폰 항목에 현재 지도에 존재하는 개체 수량 표시
 - [개선] FixedPawnUtility.Manager.GetDef(pawn)와 현재 지도 배치 상태를 기준으로 해당 Def에 연결된 폰만 정확히 집계

@@ -49,15 +49,18 @@ internal static class SpawnWorldPawnModGrouping
     }
 
     /// <summary>
-    /// Vanilla debug action: world pawns only, but all mod groups and pawn rows
-    /// are visible on the same page.
+    /// Vanilla debug action: uses the same combined world-pawn and fixed-pawn
+    /// grouping as the dedicated developer-toolbar entry.
     /// </summary>
     internal static void OpenWorldPawns()
     {
         List<SpawnPawnMenuEntry> entries = new();
         AddWorldPawnEntries(entries);
+        AddFixedPawnEntries(entries);
 
-        Find.WindowStack.Add(new Dialog_SpawnPawnMenu(entries, "World pawns by mod"));
+        Find.WindowStack.Add(new Dialog_SpawnPawnMenu(
+            entries,
+            "LillyFPGen_SpawnPawnMenuHeader".Translate()));
     }
 
     private static void AddWorldPawnEntries(List<SpawnPawnMenuEntry> entries)
